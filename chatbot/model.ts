@@ -22,6 +22,7 @@ export interface Tool {
 /** Sends a conversation to a model and returns its next message. */
 export type AskModel = (messages: Message[], tools: Tool[]) => Promise<Message>;
 
+/** The best of three models on the practice questions: see the README. */
 export const DEFAULT_MODEL = 'qwen3:14b';
 
 /** Ollama or the model isn't there. The message says how to fix it, and the chat page shows it. */

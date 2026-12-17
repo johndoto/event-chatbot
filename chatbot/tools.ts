@@ -35,12 +35,13 @@ const LOOKUPS: Record<string, Lookup> = {
     run: (client, event) => suggestPeople(client, { event }),
   },
   get_schedule: {
-    description: 'List the upcoming events one person is going to. Use "me" for the user.',
+    description: 'List every upcoming event one person is going to, whether or not the user is going too. Use "me" for the user.',
     input: 'person',
     run: (client, person) => getSchedule(client, { person }),
   },
   find_shared_events: {
-    description: 'List the upcoming events that both the user and one other person are going to.',
+    description: 'List the upcoming events that both the user and one other person are going to. ' +
+      'Use it when the question is about the two of them being in the same place.',
     input: 'person',
     run: (client, person) => findSharedEvents(client, { person }),
   },
