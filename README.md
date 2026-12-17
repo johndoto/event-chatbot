@@ -118,19 +118,58 @@ the schedule hides.
 several for each guest. [DataLoader](people-api/loaders.ts) collects them, so it takes 6. A test pins both
 numbers, and every response reports its own count as `dataCalls`.
 
+## What you need
+
+**The AI model isn't in this repo, and `npm install` doesn't download it.** You download your own copy
+once, and it runs on your computer:
+
+- **[Qwen](https://ollama.com/library/qwen3.5)** is the AI model: one very large file.
+- **[Ollama](https://ollama.com)** is the free app that downloads it and runs it. The chatbot talks to
+  Ollama at `http://127.0.0.1:11434`, and nothing leaves your computer.
+
+> [!WARNING]
+> The default model is a 17 GB download and needs a powerful graphics card. Check this table first.
+
+| Model | Download | Graphics card memory | Practice score |
+|---|---|---|---|
+| `qwen3.5:27b` (default) | 17 GB | about 20 GB | 134 of 135 |
+| `qwen3:14b` | 9.3 GB | about 12 GB | 132 of 135 |
+| No model | – | any | The tests and the GraphQL API still work, but not the chat |
+
+If a model doesn't fit on your card, Ollama can run some or all of it on the processor instead, which is
+usually much slower. This has only been tested on an RTX 4090 with 24 GB.
+
 ## Run it
 
-You need [Node 26](https://nodejs.org), [Ollama](https://ollama.com) and a graphics card with about
-20 GB of memory.
+1. Install [Node 26](https://nodejs.org) and [Ollama](https://ollama.com/download), and start Ollama.
+2. Download the model. You only do this once:
+
+   ```bash
+   ollama pull qwen3.5:27b
+   ```
+
+3. Start the chatbot, then open http://localhost:4100:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+The first answer is slow while the model loads (about 14 seconds on the RTX 4090). After that, most take a
+few seconds. To see whether the model fits on your graphics card, run `ollama ps` just after asking
+something: `PROCESSOR` should say `100% GPU`.
+
+**To use the smaller model,** run `ollama pull qwen3:14b`, then start the chatbot with:
 
 ```bash
-ollama pull qwen3.5:27b
-npm install
-npm run dev
+MODEL=qwen3:14b npm run dev                  # Mac or Linux
+$env:MODEL = "qwen3:14b"; npm run dev        # Windows PowerShell
 ```
 
-With a 12 GB card, pull `qwen3:14b` instead and set the environment variable `MODEL=qwen3:14b` before
-`npm run dev`. It's faster, but a bit easier to lead astray.
+It's faster, but a bit easier to lead astray.
+
+**Without a model,** `npm test` and `npm run api` both work. If Ollama isn't running or the model is
+missing, the chat tells you what to do.
 
 | Address | What |
 |---|---|
