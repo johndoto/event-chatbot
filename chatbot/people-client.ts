@@ -5,7 +5,7 @@
 
 export const ME = `query Me {
   today
-  me { name title company { name } }
+  me { id name title company { name } }
 }`;
 
 export const EVENT_NAMES = `query EventNames {
@@ -40,8 +40,8 @@ export const PERSON_SCHEDULE = `query PersonSchedule($id: ID!) {
 
 export const SHARED_SCHEDULES = `query SharedSchedules($id: ID!) {
   today
-  me { events { id name city startsOn } }
-  person(id: $id) { name events { id name city startsOn } }
+  me { events { name city startsOn } }
+  person(id: $id) { name events { name city startsOn } }
 }`;
 
 /** One request and what came back, kept so the chat page and the score can show it. */
