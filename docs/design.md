@@ -1,6 +1,6 @@
 # Event chatbot (design)
 
-Status: waiting for approval. This replaces the code in this repo, then the repo is renamed from
+Status: approved 2026-12-17. The build plan is `docs/plan.md`. This replaces the code in this repo, then the repo is renamed from
 `graphql-showcase` to `event-chatbot`.
 
 Items marked **(proposed)** were filled in by Claude and not asked for by the owner.
