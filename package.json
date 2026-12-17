@@ -1,22 +1,30 @@
 {
-  "name": "graphql-showcase",
+  "name": "event-chatbot",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "server",
-    "frontend"
-  ],
   "scripts": {
-    "dev": "concurrently -n server,frontend -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w frontend\"",
-    "test": "npm test -w server",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w frontend",
-    "build": "npm run build -w frontend"
+    "api": "node people-api/server.ts",
+    "chat": "node chatbot/server.ts",
+    "dev": "concurrently -n api,chat -c magenta,cyan \"npm run api\" \"npm run chat\"",
+    "test": "node --test \"{people-api,chatbot,score}/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "score": "node score/run.ts",
+    "record": "node record/record.ts"
   },
   "engines": {
     "node": ">=26"
   },
+  "dependencies": {
+    "@graphql-tools/schema": "^11.0.10",
+    "@graphql-tools/utils": "^13.2.3",
+    "dataloader": "^2.2.3",
+    "graphql": "^17.1.0",
+    "graphql-yoga": "^6.1.1"
+  },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.1.0",
+    "typescript": "^7.0.2"
   },
   "license": "MIT"
 }
