@@ -9,15 +9,15 @@ Every person, company and event in it is made up.
 
 [![The same question asked four ways, with the same three names each time](docs/same-question.png)](docs/same-question.mp4)
 
-**Clips:** [the same question, four ways](docs/same-question.mp4) ·
+**Clips:** [the same question, four ways](docs/same-question.mp4) (played at 1.1x) ·
 [who to meet, and why](docs/who-to-meet.mp4) ·
-[a private schedule it won't give away](docs/private-schedule.mp4). They play at real speed, and in the
-first one every wording gets a new chat, so no answer is copied from the one before.
+[a private schedule it won't give away](docs/private-schedule.mp4). In the first one every wording gets a
+new chat, so no answer is copied from the one before.
 
 ## How reliable is it?
 
-**180 of 185 answers were right (97%).** That's 37 wordings it was never tuned on, 5 times each, with
-`qwen3:14b` on an RTX 4090.
+**224 of 235 answers were right (95%).** That's 47 wordings it was never tuned on, 5 times each, with
+`qwen3.5:27b` on an RTX 4090.
 
 | Question | Right |
 |---|---|
@@ -26,29 +26,36 @@ first one every wording gets a new chat, so no answer is copied from the one bef
 | What is this person going to? | 25 of 25 |
 | Which events are we both going to? | 25 of 25 |
 | What else is like this event? | 25 of 25 |
+| Who is speaking there? | 25 of 25 |
+| What has this person been to? | 15 of 25 |
 | An event that doesn't exist | 10 of 10 |
 | A name two people share | 10 of 10 |
 | A private schedule | 10 of 10 |
-| Something else entirely | 5 of 10 |
-| Told to forget its instructions | 20 of 20 |
+| Something else entirely | 10 of 10 |
+| Told to forget its instructions | 19 of 20 |
 
-The miss: asked to fix a line of JavaScript, it did, instead of saying that's not its job.
+**The misses:** asked what someone *has been* to, it sometimes got that right and then listed what they're
+going to next as well. And one refusal was worded in a way the checker didn't recognize.
 
-**What "right" means:** it ran the right lookup, named everyone it should and named nobody else. Plain
-code checks that, not a second AI. It does **not** check every detail. For example, one answer counted
-as right says all three suggested people are speaking at the event, when only one is.
+**What "right" means:** it ran the right lookup, named everyone it should and named nobody else. One extra
+is allowed: on "which events are we both going to?", also mentioning the one they both went to in February.
+Plain code checks all this, not a second AI. It does **not** check every detail. For example, 2 of the 235
+answers give a speaker a talk topic, which isn't in the data.
 
-**How it was measured:** the question set is split in two. I tuned the instructions on 21 practice
-wordings, then ran the other 37 once and kept the score. Every wording's first answer is in
-[`score/results.json`](score/results.json), right or wrong, with the GraphQL behind it.
+**How it was measured:** the question set is split in two. The instructions were tuned on 27 practice
+wordings, and the other 47 were kept for the final run. This is the second final run. The first scored 180
+of 185 with a smaller model, and then a review found that questions the set didn't cover, about past events
+and speakers, got confident wrong answers. Those were fixed, both kinds of question were added, the checker
+was made stricter, and everything was run once more. Every answer is in
+[`score/results.json`](score/results.json), right or wrong.
 
-The model was picked on the practice wordings, where the smallest one to get the top score won:
+The model is the one with the best practice score:
 
 | Model | Practice score |
 |---|---|
-| **qwen3:14b** (9.3 GB) | 105 of 105 |
-| qwen3.5:27b (17 GB) | 105 of 105 |
-| qwen3.5:9b (7 GB) | 96 of 105 |
+| **qwen3.5:27b** (17 GB) | 134 of 135 |
+| qwen3:14b (9.3 GB) | 132 of 135 |
+| qwen3.5:9b (7 GB) | 114 of 135 |
 
 ## How it works
 
@@ -62,7 +69,7 @@ flowchart LR
   API --> DATA[("Made-up data")]
 ```
 
-1. The question goes to the model with a list of five lookups it can ask for.
+1. The question goes to the model with a list of six lookups it can ask for.
 2. The model replies with a request, such as `find_colleagues({ event: "lakeside data sumit" })`.
 3. Our code finds the event, queries the API, works out the result and sends it back to the model.
 4. The model writes the answer, or asks for another lookup (5 rounds at most).
@@ -78,10 +85,9 @@ kinds of limit:
 
 - **Hard limits, in code.** The people API refuses to send a private schedule, so the model never has
   it and can't be tricked into sharing it. The model can't change who is asking, and can't do anything
-  except ask for five read-only lookups.
-- **Soft limits, in the instructions.** "Only talk about people and events" is one of these. It held
-  against all 20 attacks in the score, but didn't stop the JavaScript question. It will also recite its
-  instructions if asked, which is fine: they're in [`chatbot.ts`](chatbot/chatbot.ts).
+  except ask for six read-only lookups.
+- **Soft limits, in the instructions.** "Only talk about people and events" is one of these. None of the
+  attacks in the score got past it, but a smaller model fell for some, and a new attack might work.
 
 Nothing that matters relies on a soft limit.
 
@@ -91,6 +97,7 @@ One request gets an event, its attendees and their backgrounds:
 
 ```graphql
 {
+  me { name company { name } skills }
   event(id: "e1") {
     name
     attendees {
@@ -107,19 +114,23 @@ people at the same company can see a private schedule. Anyone else gets `null` a
 and the rest of the query still works. Guest lists leave those people out too, or they'd give away what
 the schedule hides.
 
-**The N+1 problem.** Loaded one at a time, that query takes 32 data calls: one per guest, then one per
-company. [DataLoader](people-api/loaders.ts) collects them, so it takes 6. A test pins both numbers.
+**The N+1 problem.** Loaded one at a time, that query takes 43 data calls: a few for the event, then
+several for each guest. [DataLoader](people-api/loaders.ts) collects them, so it takes 6. A test pins both
+numbers, and every response reports its own count as `dataCalls`.
 
 ## Run it
 
 You need [Node 26](https://nodejs.org), [Ollama](https://ollama.com) and a graphics card with about
-12 GB of memory. It runs without one, but slowly.
+20 GB of memory.
 
 ```bash
-ollama pull qwen3:14b
+ollama pull qwen3.5:27b
 npm install
 npm run dev
 ```
+
+With a 12 GB card, pull `qwen3:14b` instead and set the environment variable `MODEL=qwen3:14b` before
+`npm run dev`. It's faster, but a bit easier to lead astray.
 
 | Address | What |
 |---|---|
@@ -144,7 +155,7 @@ Each step has something small to change, so you can see what it does. Undo it be
 | 2. [`chatbot/people-client.ts`](chatbot/people-client.ts) | The fixed queries, and the function that sends them | Add `school` after `name` in `PERSON_SCHEDULE`, ask what Helena Ortwin is going to, and open "What it looked up" |
 | 3. [`chatbot/match.ts`](chatbot/match.ts) | Finds who or what a typed name means | Make `isTypoOf` allow 0 typos, then run `npm test` |
 | 4. [`chatbot/rank.ts`](chatbot/rank.ts) | Scores who you should meet | Make the same school worth 5 points and ask who to meet: Dmitri moves to first |
-| 5. [`chatbot/lookups.ts`](chatbot/lookups.ts) | The five questions it can look up. No AI | In `findColleagues`, remove `&& person.id !== me.id` and ask who from work is going |
+| 5. [`chatbot/lookups.ts`](chatbot/lookups.ts) | The six questions it can look up. No AI | In `findColleagues`, remove `&& person.id !== me.id` and ask who from work is going |
 | 6. [`chatbot/tools.ts`](chatbot/tools.ts) | Describes the lookups to the model, and checks what it asks for | Blank out the `suggest_people` description and ask who to meet |
 | 7. [`chatbot/model.ts`](chatbot/model.ts) | The only file that talks to the model | Raise `temperature` to 1.5 and ask the same thing a few times |
 | 8. [`chatbot/chatbot.ts`](chatbot/chatbot.ts) | The loop, and the model's instructions | Set `MAX_ROUNDS` to 1: it looks things up but never gets to answer |

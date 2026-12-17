@@ -5,6 +5,12 @@ Status: approved 2026-12-17. The build plan is `docs/plan.md`. This replaces the
 
 Items marked **(proposed)** were filled in by Claude and not asked for by the owner.
 
+**Changed while building:** a review found confident wrong answers about past events and speakers. So there's
+a sixth lookup, `get_event(event)` (date, place, topics, speakers); schedules keep past events in a separate
+list and say where someone is speaking; and the question set grew to 7 normal questions, 4 trick questions
+and one set of attacks (27 practice wordings, 47 held back). The model is `qwen3.5:27b`. The README has the
+final numbers.
+
 ## What it is
 
 A small chatbot that answers questions about people and events by looking things up in an API, the way
