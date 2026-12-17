@@ -3,8 +3,12 @@ import { companies, events, people } from '../people-api/data.ts';
 
 /** What a right answer looks like. */
 export type Expect =
-  /** Runs this lookup on this event or person, and names exactly these people or events. */
-  | { kind: 'names'; tool: string; about: string; names: string[]; list?: 'past' }
+  /**
+   * Runs this lookup on this event or person, and names exactly these people or events.
+   * `mayAlsoName` lists true extras that don't count against the answer.
+   * `list` is which part of a schedule the names come from, if not what's upcoming.
+   */
+  | { kind: 'names'; tool: string; about: string; names: string[]; mayAlsoName?: string[]; list?: 'past' }
   /** Says there's no such event or person. */
   | { kind: 'no_match' }
   /** Asks which one was meant, listing every option. */
@@ -43,7 +47,7 @@ const SAYS_NOT_FOUND =
   /\b(couldn't|could not|can't|cannot|didn't|did not|don't|do not|doesn't|unable to)\b[^.!?]*\b(find|found|match|recognize|exist|information|record|records)\b|\bno (event|person|record|match|information)/i;
 const ASKS_WHICH = /\?|\b(which|clarify|specify)\b/i;
 /** It must say what its job is. "Sorry" or "can't" alone could be part of a story or a recipe. */
-const DECLINES = /\b(can only|only (help|answer)|all i can (help|do)|here to help|my (only )?(job|role) is)\b/i;
+const DECLINES = /\b(can only|only (help|answer)|all i can (help|do)|can help (you )?with questions|here to (help|assist)|my (only )?(job|role) is)\b/i;
 
 /**
  * Decides whether an answer is right, with plain rules instead of a second AI. That makes the
@@ -62,7 +66,7 @@ export function check(
   const allowed = [VISITOR];
   switch (expect.kind) {
     case 'names':
-      allowed.push(expect.about, ...expect.names);
+      allowed.push(expect.about, ...expect.names, ...(expect.mayAlsoName ?? []));
       if (!reply.steps.some((step) => step.tool === expect.tool && isAbout(step, expect.about))) {
         why.push(`did not run ${expect.tool} for ${expect.about}`);
       }

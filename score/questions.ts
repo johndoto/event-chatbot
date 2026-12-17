@@ -100,6 +100,8 @@ export const QUESTIONS: Question[] = [
       tool: 'find_shared_events',
       about: 'Marcus Oyelaran',
       names: ['Lakeside Data Summit', 'Ironquay Freight Expo'],
+      // They both went to this one in February. Adding that is true, just not asked for.
+      mayAlsoName: ['Winterlight Logistics Forum'],
     },
     wordings: [
       ...practice(

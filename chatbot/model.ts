@@ -23,7 +23,7 @@ export interface Tool {
 export type AskModel = (messages: Message[], tools: Tool[]) => Promise<Message>;
 
 /** The best of three models on the practice questions: see the README. */
-export const DEFAULT_MODEL = 'qwen3:14b';
+export const DEFAULT_MODEL = 'qwen3.5:27b';
 
 /** Ollama or the model isn't there. The message says how to fix it, and the chat page shows it. */
 export class ModelUnavailable extends Error {}
