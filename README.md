@@ -236,7 +236,7 @@ missing, the chat tells you what to do.
 | `npm run typecheck` | Checks the types |
 | `npm run score` | Runs the practice questions. `-- --model <name>` tries another model |
 | `npm run score -- --set held-back` | Runs the held-back questions and replaces the published score |
-| `npm run judge` | Has a second model grade the saved answers. Needs `ollama pull gemma4:26b` (16 GB). Add `-- --exam` for just the exam |
+| `npm run judge` | Has a second model grade the saved answers. Needs `ollama pull gemma4:26b` (18 GB). Add `-- --exam` for just the exam |
 | `npm run record` | Records the clips. Needs ffmpeg, and `npm run setup:record` once |
 
 ## Read the code in this order
