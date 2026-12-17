@@ -6,7 +6,7 @@
     "api": "node people-api/server.ts",
     "chat": "node chatbot/server.ts",
     "dev": "concurrently -n api,chat -c magenta,cyan \"npm run api\" \"npm run chat\"",
-    "test": "node --test \"{people-api,chatbot,score}/**/*.test.ts\"",
+    "test": "node --test \"{people-api,chatbot,score,record}/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "score": "node score/run.ts",
     "record": "node record/record.ts",
