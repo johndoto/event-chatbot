@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+score/results.json linguist-generated
+*.mp4 binary
