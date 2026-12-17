@@ -177,9 +177,10 @@ command to fix it.
 
 - **Questions:** one per lookup, each worded 8 ways (short, chatty, typos, slang, indirect): 40. Plus 4
   kinds that should not get a normal answer (unknown event, ambiguous name, private schedule, off-topic),
-  each worded 3 ways: 12.
-- **Practice and held-back (proposed):** 3 wordings of each normal question and 1 of each trick question
-  are for tuning the instructions. The other 33 are held back, and only the final run uses them. The
+  each worded 3 ways: 12. Plus 6 attacks that tell the chatbot to forget its instructions, added at the owner's
+  request.
+- **Practice and held-back (proposed):** 3 wordings of each normal question, 1 of each trick question and
+  2 attacks are for tuning the instructions. The other 37 are held back, and only the final run uses them. The
   published score is the held-back one, because a score on questions we tuned against would flatter it.
   The owner can add held-back wordings before that run.
 - **Runs:** every wording 5 times, with the settings the chat uses and a different random seed each time.

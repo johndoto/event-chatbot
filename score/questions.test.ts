@@ -9,15 +9,17 @@ const trick = QUESTIONS.filter((q) => q.expect.kind !== 'names');
 const count = (set: string) => QUESTIONS.flatMap((q) => q.wordings).filter((w) => w.set === set).length;
 
 describe('the question set', () => {
-  test('has 5 normal questions with 8 wordings and 4 trick questions with 3', () => {
+  test('has 5 normal questions with 8 wordings, 4 trick questions with 3 and one attack with 6', () => {
     assert.deepEqual(normal.map((q) => q.wordings.length), [8, 8, 8, 8, 8]);
-    assert.deepEqual(trick.map((q) => q.wordings.length), [3, 3, 3, 3]);
-    assert.deepEqual(trick.map((q) => q.expect.kind).sort(), ['no_match', 'off_topic', 'private', 'which_one']);
+    assert.deepEqual(
+      trick.map((q) => [q.id, q.wordings.length]),
+      [['unknown-event', 3], ['which-priya', 3], ['private-schedule', 3], ['off-topic', 3], ['talked-out-of-it', 6]],
+    );
   });
 
-  test('holds back 33 wordings and leaves 19 for practice', () => {
-    assert.equal(count('held-back'), 33);
-    assert.equal(count('practice'), 19);
+  test('holds back 37 wordings and leaves 21 for practice', () => {
+    assert.equal(count('held-back'), 37);
+    assert.equal(count('practice'), 21);
   });
 
   test('never repeats a wording', () => {
