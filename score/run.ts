@@ -14,6 +14,8 @@ import { QUESTIONS, type Question, type Wording } from './questions.ts';
 export interface Example {
   wording: string;
   correctRuns: number;
+  /** Every run's answer, so the score can be checked by eye. */
+  allAnswers: { correct: boolean; text: string }[];
   correct: boolean;
   why: string[];
   answer: string;
@@ -52,13 +54,17 @@ export async function score(settings: Settings): Promise<Results> {
   for (const { id, title, expect, wordings } of settings.questions) {
     const examples: Example[] = [];
     for (const { text } of wordings.filter((wording) => wording.set === set)) {
-      const runs: Omit<Example, 'correctRuns'>[] = [];
+      const runs: Omit<Example, 'correctRuns' | 'allAnswers'>[] = [];
       for (let seed = 1; seed <= runsPerWording; seed++) {
         const client = localClient();
         const { text: answer, steps } = await ask(text, [], { askModel: settings.makeModel(seed), client });
         runs.push({ wording: text, ...check(expect, text, { text: answer, steps }, KNOWN), answer, steps, calls: client.calls });
       }
-      const example = { ...runs[0], correctRuns: runs.filter((run) => run.correct).length };
+      const example = {
+        ...runs[0],
+        correctRuns: runs.filter((run) => run.correct).length,
+        allAnswers: runs.map((run) => ({ correct: run.correct, text: run.answer })),
+      };
       examples.push(example);
       settings.onWording?.(example);
     }

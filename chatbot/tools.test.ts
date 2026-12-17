@@ -10,6 +10,7 @@ describe('each tool runs its lookup', () => {
     ['get_schedule', { person: 'Helena Ortwin' }, 'Amberfall AI Gathering'],
     ['find_shared_events', { person: 'Marcus Oyelaran' }, 'Ironquay Freight Expo'],
     ['find_similar_events', { event: 'Lakeside Data Summit' }, 'Cinderpath Energy Forum'],
+    ['get_event', { event: 'Lakeside Data Summit' }, 'Zoë Lindqvist'],
   ];
   for (const [tool, args, expected] of cases) {
     test(tool, async () => {
@@ -19,7 +20,7 @@ describe('each tool runs its lookup', () => {
     });
   }
 
-  test('and the model is told about exactly these five', () => {
+  test('and the model is told about exactly these six', () => {
     assert.deepEqual(TOOLS.map((tool) => tool.function.name).sort(), cases.map(([tool]) => tool).sort());
   });
 });

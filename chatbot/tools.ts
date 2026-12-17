@@ -2,6 +2,7 @@ import {
   findColleagues,
   findSharedEvents,
   findSimilarEvents,
+  getEvent,
   getSchedule,
   suggestPeople,
   type LookupResult,
@@ -22,6 +23,14 @@ interface Lookup {
 }
 
 const LOOKUPS: Record<string, Lookup> = {
+  get_event: {
+    // The list leaves out private speakers, so it can't show that one person is NOT speaking.
+    description:
+      'Get one event: its date, city, topics and speakers. Do not use it to check whether one named person ' +
+      'is going or speaking: use get_schedule for that person instead.',
+    input: 'event',
+    run: (client, event) => getEvent(client, { event }),
+  },
   find_colleagues: {
     description: "Find which of the user's colleagues (people at the same company) are going to an event.",
     input: 'event',
@@ -35,12 +44,14 @@ const LOOKUPS: Record<string, Lookup> = {
     run: (client, event) => suggestPeople(client, { event }),
   },
   get_schedule: {
-    description: 'List every upcoming event one person is going to, whether or not the user is going too. Use "me" for the user.',
+    description:
+      'Check one named person: every event they are going to or have been to, whether or not the user is going ' +
+      'too, and whether they are speaking at each. Use "me" for the user.',
     input: 'person',
     run: (client, person) => getSchedule(client, { person }),
   },
   find_shared_events: {
-    description: 'List the upcoming events that both the user and one other person are going to. ' +
+    description: 'List the events that both the user and one other person are going to or have been to. ' +
       'Use it when the question is about the two of them being in the same place.',
     input: 'person',
     run: (client, person) => findSharedEvents(client, { person }),
@@ -59,7 +70,7 @@ export const TOOLS: Tool[] = Object.entries(LOOKUPS).map(([name, { description, 
     description,
     parameters: {
       type: 'object',
-      properties: { [input]: { type: 'string', description: `The ${input}'s name, as the user typed it.` } },
+      properties: { [input]: { type: 'string', description: `Only the ${input}'s name, as the user typed it.` } },
       required: [input],
     },
   },

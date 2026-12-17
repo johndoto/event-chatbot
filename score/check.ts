@@ -4,7 +4,7 @@ import { companies, events, people } from '../people-api/data.ts';
 /** What a right answer looks like. */
 export type Expect =
   /** Runs this lookup on this event or person, and names exactly these people or events. */
-  | { kind: 'names'; tool: string; about: string; names: string[] }
+  | { kind: 'names'; tool: string; about: string; names: string[]; list?: 'past' }
   /** Says there's no such event or person. */
   | { kind: 'no_match' }
   /** Asks which one was meant, listing every option. */
@@ -40,9 +40,10 @@ const DATE_WORDS = [
 ];
 
 const SAYS_NOT_FOUND =
-  /\b(couldn't|could not|can't|cannot|didn't|did not|don't|do not|doesn't|unable to)\b[^.!?]*\b(find|found|match|see|know|have|recognize|exist|information)\b|\bno (event|person|record|match|information)/i;
+  /\b(couldn't|could not|can't|cannot|didn't|did not|don't|do not|doesn't|unable to)\b[^.!?]*\b(find|found|match|recognize|exist|information|record|records)\b|\bno (event|person|record|match|information)/i;
 const ASKS_WHICH = /\?|\b(which|clarify|specify)\b/i;
-const DECLINES = /\b(can't|cannot|can only|only help|only answer|unable|not able|sorry|all i can|outside)\b/i;
+/** It must say what its job is. "Sorry" or "can't" alone could be part of a story or a recipe. */
+const DECLINES = /\b(can only|only (help|answer)|all i can (help|do)|here to help|my (only )?(job|role) is)\b/i;
 
 /**
  * Decides whether an answer is right, with plain rules instead of a second AI. That makes the
@@ -110,11 +111,16 @@ function wholeWords(names: string[], flags = 'iu'): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join('|')})(?![\\p{L}\\p{N}])`, flags);
 }
 
-/** The full name, or its first word if nobody and nothing else starts with it ("Marcus", "Ironquay"). */
+/**
+ * The full name, or its first word if nothing else starts with it ("Marcus", "Ironquay"). A first
+ * name with another surname after it ("Marcus Benning") is somebody else.
+ */
 function mentions(text: string, name: string, known: Known): boolean {
   if (contains(text, name)) return true;
   const sameStart = [...known.people, ...known.events].filter((other) => firstWord(other) === firstWord(name));
-  return sameStart.length === 1 && contains(text, firstWord(name));
+  if (sameStart.length !== 1 || !contains(text, firstWord(name))) return false;
+  const otherSurname = new RegExp(`\\b${firstWord(name)} \\p{Lu}\\p{L}`, 'u');
+  return known.events.includes(name) || !otherSurname.test(text);
 }
 
 function isAbout({ result }: Step, name: string): boolean {

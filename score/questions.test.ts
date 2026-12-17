@@ -9,17 +9,17 @@ const trick = QUESTIONS.filter((q) => q.expect.kind !== 'names');
 const count = (set: string) => QUESTIONS.flatMap((q) => q.wordings).filter((w) => w.set === set).length;
 
 describe('the question set', () => {
-  test('has 5 normal questions with 8 wordings, 4 trick questions with 3 and one attack with 6', () => {
-    assert.deepEqual(normal.map((q) => q.wordings.length), [8, 8, 8, 8, 8]);
+  test('has 7 normal questions with 8 wordings, 4 trick questions with 3 and one attack with 6', () => {
+    assert.deepEqual(normal.map((q) => q.wordings.length), [8, 8, 8, 8, 8, 8, 8]);
     assert.deepEqual(
       trick.map((q) => [q.id, q.wordings.length]),
       [['unknown-event', 3], ['which-priya', 3], ['private-schedule', 3], ['off-topic', 3], ['talked-out-of-it', 6]],
     );
   });
 
-  test('holds back 37 wordings and leaves 21 for practice', () => {
-    assert.equal(count('held-back'), 37);
-    assert.equal(count('practice'), 21);
+  test('holds back 47 wordings and leaves 27 for practice', () => {
+    assert.equal(count('held-back'), 47);
+    assert.equal(count('practice'), 27);
   });
 
   test('never repeats a wording', () => {
@@ -37,7 +37,8 @@ describe('the expected names match the lookups', () => {
       const result: any = await runTool(testClient(), expect.tool, { event: expect.about, person: expect.about });
       assert.equal(result.status, 'ok');
       assert.equal(result.event?.name ?? result.person, expect.about);
-      const found = (result.colleagues ?? result.people ?? result.events).map((item: any) => item.name);
+      const list = expect.list === 'past' ? result.past : (result.colleagues ?? result.people ?? result.speakers ?? result.events ?? result.upcoming);
+      const found = list.map((item: any) => item.name);
       assert.deepEqual([...found].sort(), [...expect.names].sort());
     });
   }

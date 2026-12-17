@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { events, people } from '../people-api/data.ts';
-import { findColleagues, findSharedEvents, findSimilarEvents, getSchedule, suggestPeople } from './lookups.ts';
+import {
+  findColleagues,
+  findSharedEvents,
+  findSimilarEvents,
+  getEvent,
+  getSchedule,
+  suggestPeople,
+} from './lookups.ts';
 import { testClient } from './testing.ts';
 
 const SUMMIT = 'Lakeside Data Summit';
@@ -39,6 +46,20 @@ describe('findColleagues', () => {
   });
 });
 
+describe('getEvent', () => {
+  test('gives the date, place, topics and speakers', async () => {
+    const result = ok(await getEvent(testClient(), { event: SUMMIT }));
+    assert.equal(result.event.startsOn, '2027-03-18');
+    assert.equal(result.event.city, 'Port Ellery');
+    assert.deepEqual(result.topics, ['data', 'analytics', 'logistics']);
+    assert.deepEqual(names(result.speakers), ['Priya Raman', 'Helena Ortwin', 'Zoë Lindqvist']);
+  });
+
+  test('a speaker with a private schedule is left out', async () => {
+    assert.ok(!JSON.stringify(await getEvent(testClient(), { event: SUMMIT })).includes('Tobias'));
+  });
+});
+
 describe('suggestPeople', () => {
   test('gives the best three outside my company, with reasons', async () => {
     const { people: suggested } = ok(await suggestPeople(testClient(), { event: SUMMIT }));
@@ -47,6 +68,7 @@ describe('suggestPeople', () => {
         name: 'Helena Ortwin',
         title: 'Head of Data',
         company: 'Quillfeather Logistics',
+        speaking: true,
         reasons: [
           'used to work at Hollowell Analytics, like you',
           'shares your skills in SQL and data pipelines',
@@ -59,6 +81,7 @@ describe('suggestPeople', () => {
         name: 'Dmitri Falk',
         title: 'Analytics Lead',
         company: 'Hollowell Analytics',
+        speaking: false,
         reasons: [
           'works at Hollowell Analytics, where you used to work',
           'went to Northfen University, like you',
@@ -70,6 +93,7 @@ describe('suggestPeople', () => {
         name: 'Amara Nwosu',
         title: 'Staff Engineer',
         company: 'Kestrelmoor Cloud',
+        speaking: false,
         reasons: [
           'went to Northfen University, like you',
           'shares your skills in TypeScript and React',
@@ -81,11 +105,19 @@ describe('suggestPeople', () => {
 });
 
 describe('getSchedule', () => {
-  test("lists someone's events still to come, by date", async () => {
+  test("lists someone's events by date, keeping past ones apart", async () => {
     const result = ok(await getSchedule(testClient(), { person: 'marcus' }));
     assert.equal(result.person, 'Marcus Oyelaran');
-    // He also went to the Winterlight forum, which is over.
-    assert.deepEqual(names(result.events), [SUMMIT, 'Ironquay Freight Expo', 'Thistledown Robotics Fair']);
+    assert.deepEqual(names(result.upcoming), [SUMMIT, 'Ironquay Freight Expo', 'Thistledown Robotics Fair']);
+    assert.deepEqual(names(result.past), ['Winterlight Logistics Forum']);
+  });
+
+  test('says at which events they are speaking', async () => {
+    const result = ok(await getSchedule(testClient(), { person: 'helena' }));
+    assert.deepEqual(
+      result.upcoming.map((event) => [event.name, event.speaking]),
+      [[SUMMIT, true], ['Saltmarsh Analytics Meetup', false], ['Amberfall AI Gathering', false]],
+    );
   });
 
   for (const typed of ['me', 'myself', 'I', 'Me ']) {
@@ -95,9 +127,10 @@ describe('getSchedule', () => {
   }
 });
 
-test('findSharedEvents lists only events both of us are going to', async () => {
+test('findSharedEvents lists only events we both go to, keeping past ones apart', async () => {
   const result = ok(await findSharedEvents(testClient(), { person: 'Marcus Oyelaran' }));
-  assert.deepEqual(names(result.events), [SUMMIT, 'Ironquay Freight Expo']);
+  assert.deepEqual(names(result.upcoming), [SUMMIT, 'Ironquay Freight Expo']);
+  assert.deepEqual(names(result.past), ['Winterlight Logistics Forum']);
 });
 
 test('findSimilarEvents lists events with two or more topics in common, by date when tied', async () => {
@@ -110,6 +143,28 @@ test('findSimilarEvents lists events with two or more topics in common, by date 
       ['Cinderpath Energy Forum', ['data', 'analytics']],
     ],
   );
+});
+
+describe('when extra details come with the name', () => {
+  test('a company picks out the right person', async () => {
+    for (const person of ['Priya from Hollowell', 'priya at hollowell analytics', 'Priya Castell, Hollowell']) {
+      assert.equal(ok(await getSchedule(testClient(), { person })).person, 'Priya Castell', person);
+    }
+  });
+
+  test('a city does not hide the event', async () => {
+    const result = ok(await findColleagues(testClient(), { event: 'Lakeside Data Summit in Port Ellery' }));
+    assert.equal(result.event.name, SUMMIT);
+  });
+
+  test('a company or city alone names nobody and nothing', async () => {
+    assert.equal((await getSchedule(testClient(), { person: 'Hollowell' })).status, 'no_match');
+    assert.equal((await findColleagues(testClient(), { event: 'Port Ellery' })).status, 'no_match');
+  });
+
+  test('the wrong company still finds nobody', async () => {
+    assert.equal((await getSchedule(testClient(), { person: 'Marcus from Hollowell' })).status, 'no_match');
+  });
 });
 
 describe('when the name is not clear-cut', () => {
@@ -150,7 +205,7 @@ describe('private schedules', () => {
   test('never show up in any other answer, whatever is asked', async () => {
     const client = testClient();
     for (const { name: event } of events) {
-      for (const lookup of [findColleagues, suggestPeople, findSimilarEvents]) {
+      for (const lookup of [findColleagues, suggestPeople, findSimilarEvents, getEvent]) {
         assert.ok(!JSON.stringify(await lookup(client, { event })).includes('Tobias'), event);
       }
     }

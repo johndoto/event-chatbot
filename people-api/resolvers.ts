@@ -1,4 +1,4 @@
-import { TODAY, type EventRecord, type Person } from './data.ts';
+import { TODAY, type Attendance, type EventRecord, type Person } from './data.ts';
 import { canSeeSchedule } from './privacy.ts';
 import type { Context } from './server.ts';
 
@@ -26,20 +26,20 @@ export const resolvers = {
     pastCompanies: (person: Person, _: unknown, { loaders }: Context) =>
       Promise.all(person.pastCompanyIds.map((id) => loaders.company.load(id))),
     // Marked @private in the schema, so privacy.ts checks the caller before this runs.
-    async events(person: Person, _: unknown, { loaders }: Context) {
-      const schedule = await loaders.schedule.load(person.id);
-      return Promise.all(schedule.map((row) => loaders.event.load(row.eventId)));
-    },
+    events: (person: Person, _: unknown, { loaders }: Context) => loaders.schedule.load(person.id),
   },
 
   Event: {
     async attendees(event: EventRecord, _: unknown, { viewer, loaders }: Context) {
       const rows = await loaders.guestList.load(event.id);
-      const guests = await Promise.all(
-        rows.map(async (row) => ({ speaking: row.speaking, person: await loaders.person.load(row.personId) })),
-      );
+      const guests = await Promise.all(rows.map((row) => loaders.person.load(row.personId)));
       // Without this, the guest list would reveal what the @private field refuses to.
-      return guests.filter((guest) => canSeeSchedule(viewer, guest.person));
+      return rows.filter((_, i) => canSeeSchedule(viewer, guests[i]));
     },
+  },
+
+  Attendance: {
+    person: (row: Attendance, _: unknown, { loaders }: Context) => loaders.person.load(row.personId),
+    event: (row: Attendance, _: unknown, { loaders }: Context) => loaders.event.load(row.eventId),
   },
 };

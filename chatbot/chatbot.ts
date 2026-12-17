@@ -71,6 +71,8 @@ If the result is no_match, say you couldn't find it.
 If it is more_than_one, ask which one and list the options.
 If it is private, say that person keeps their schedule private.
 If an event already happened, say so.
+Schedules come in two lists: "upcoming" is still to come, "past" is over. Use the one the question is about.
+Only say someone is speaking at an event if the result has speaking: true for it, or lists them as a speaker.
 If the question isn't about these people or events, say that's all you can help with.
 
 Answer in a few short sentences of plain text.`;

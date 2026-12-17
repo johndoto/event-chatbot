@@ -25,7 +25,7 @@ type Person {
   skills: [String!]!
   school: String!
   "Null, with a PRIVATE error, when you aren't allowed to see it."
-  events: [Event!] @private
+  events: [Attendance!] @private
 }
 
 type Event {
@@ -39,9 +39,11 @@ type Event {
   attendees: [Attendance!]!
 }
 
+"One person at one event."
 type Attendance {
   speaking: Boolean!
   person: Person!
+  event: Event!
 }
 
 type Company {

@@ -57,8 +57,9 @@ describe('one request for everything about an event', () => {
     const unbatched = await query(EVENT_ATTENDEES, { token: JORDAN, batching: false });
     // me, my company, the event, its guest list, the guests, the guests' companies
     assert.equal(batched.extensions.dataCalls, 6);
-    // the first four, then 12 guests, 11 visible guests' companies and 5 past companies
-    assert.equal(unbatched.extensions.dataCalls, 32);
+    // the first four, then 12 guests to check who may be shown, the 11 shown again,
+    // their 11 companies and 5 past companies
+    assert.equal(unbatched.extensions.dataCalls, 43);
     assert.deepEqual(batched.data, unbatched.data, 'same answer, fewer calls');
   });
 });
@@ -78,8 +79,8 @@ describe('who is asking', () => {
 });
 
 describe('private schedules', () => {
-  const TOBIAS = '{ person(id: "p23") { name events { name } } }';
-  const INGRID = '{ person(id: "p4") { name events { name } } }';
+  const TOBIAS = '{ person(id: "p23") { name events { event { name } } } }';
+  const INGRID = '{ person(id: "p4") { name events { speaking event { name } } } }';
   const GUESTS = '{ event(id: "e1") { attendees { person { name } } } }';
   const names = (result: Result) => result.data.event.attendees.map((a: any) => a.person.name);
 
@@ -98,8 +99,11 @@ describe('private schedules', () => {
   test('can be seen by colleagues, and by nobody who is not signed in', async () => {
     const asJordan = await query(INGRID, { token: JORDAN });
     assert.deepEqual(
-      asJordan.data.person.events.map((e: any) => e.name),
-      ['Lakeside Data Summit', 'Larkhollow Leaders Retreat'],
+      asJordan.data.person.events,
+      [
+        { speaking: false, event: { name: 'Lakeside Data Summit' } },
+        { speaking: false, event: { name: 'Larkhollow Leaders Retreat' } },
+      ],
     );
     assert.ok(names(await query(GUESTS, { token: JORDAN })).includes('Ingrid Tallow'));
 
@@ -109,7 +113,7 @@ describe('private schedules', () => {
 
   test("can't be reached by nesting through other people's events", async () => {
     const result = await query(
-      '{ events { name attendees { person { name events { name attendees { person { name } } } } } } }',
+      '{ events { name attendees { person { name events { event { name attendees { person { name } } } } } } } }',
       { token: JORDAN },
     );
     assert.equal(result.errors, undefined);

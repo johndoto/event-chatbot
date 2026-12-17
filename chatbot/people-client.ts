@@ -9,7 +9,7 @@ export const ME = `query Me {
 }`;
 
 export const EVENT_NAMES = `query EventNames {
-  events { id name }
+  events { id name city }
 }`;
 
 export const PEOPLE_NAMES = `query PeopleNames {
@@ -25,7 +25,7 @@ export const EVENT_ATTENDEES = `query EventAttendees($id: ID!) {
   today
   me { id name senior company { name industry } pastCompanies { name } skills school }
   event(id: $id) {
-    name city startsOn
+    name city startsOn topics
     attendees {
       speaking
       person { id name title senior company { name industry } pastCompanies { name } skills school }
@@ -35,13 +35,13 @@ export const EVENT_ATTENDEES = `query EventAttendees($id: ID!) {
 
 export const PERSON_SCHEDULE = `query PersonSchedule($id: ID!) {
   today
-  person(id: $id) { name events { name city startsOn } }
+  person(id: $id) { name events { speaking event { name city startsOn } } }
 }`;
 
 export const SHARED_SCHEDULES = `query SharedSchedules($id: ID!) {
   today
-  me { events { name city startsOn } }
-  person(id: $id) { name events { name city startsOn } }
+  me { events { event { name } } }
+  person(id: $id) { name events { speaking event { name city startsOn } } }
 }`;
 
 /** One request and what came back, kept so the chat page and the score can show it. */

@@ -4,7 +4,7 @@ export type Match<T> =
   | { status: 'none' }
   | { status: 'many'; items: T[] };
 
-const IGNORED = new Set(['the', 'event', 'conference']);
+const IGNORED = new Set(['the', 'event', 'conference', 'from', 'at', 'in', 'of']);
 
 /** "Zoë O’Dell (Acme)" becomes ["zoe", "odell"]. */
 function wordsOf(text: string): string[] {
@@ -40,17 +40,23 @@ function isTypoOf(typed: string, word: string): boolean {
 /**
  * Finds what someone meant by a typed name, strictest reading first: the whole name, then part of
  * it, then part of it with typos. It never guesses between two: it returns both.
+ *
+ * `hint` is something people add to a name, like a company in "Priya from Hollowell". Hint words may
+ * narrow a match down, but never make one on their own.
  */
-export function matchName<T extends { name: string }>(typed: string, items: T[]): Match<T> {
+export function matchName<T extends { name: string; hint?: string }>(typed: string, items: T[]): Match<T> {
   const typedWords = wordsOf(typed);
   const words = typedWords.filter((word) => !IGNORED.has(word) && !/^\d{4}$/.test(word));
   if (words.length === 0) return { status: 'none' };
 
-  const named = items.map((item) => ({ item, words: wordsOf(item.name) }));
+  const named = items.map((item) => ({ item, words: wordsOf(item.name), hints: wordsOf(item.hint ?? '') }));
+  const reads = (n: (typeof named)[number], same: (typed: string, word: string) => boolean) =>
+    words.every((word) => [...n.words, ...n.hints].some((w) => same(word, w))) &&
+    words.some((word) => n.words.some((w) => same(word, w)));
   const readings = [
     named.filter((n) => n.words.join(' ') === typedWords.join(' ')),
-    named.filter((n) => words.every((word) => n.words.includes(word))),
-    named.filter((n) => words.every((word) => n.words.some((w) => isTypoOf(word, w)))),
+    named.filter((n) => reads(n, (a, b) => a === b)),
+    named.filter((n) => reads(n, isTypoOf)),
   ];
   const found = readings.find((reading) => reading.length > 0)?.map((n) => n.item) ?? [];
 

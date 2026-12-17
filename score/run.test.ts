@@ -72,6 +72,11 @@ describe('the scoring run', () => {
     const [example] = colleagues.examples;
     assert.equal(example.wording, 'held-back wording');
     assert.equal(example.correctRuns, 2);
+    assert.deepEqual(example.allAnswers, [
+      { correct: false, text: 'Just Marcus.' },
+      { correct: true, text: 'Priya Raman, Marcus and Ingrid.' },
+      { correct: true, text: 'Priya Raman, Marcus and Ingrid.' },
+    ]);
     assert.equal(example.correct, false);
     assert.equal(example.answer, 'Just Marcus.');
     assert.deepEqual(example.why, ['missing Priya Raman', 'missing Ingrid Tallow']);
