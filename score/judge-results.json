@@ -1,0 +1,142 @@
+{
+  "judge": "gemma4:26b",
+  "writer": "qwen3.5:27b",
+  "measuredOn": "2026-12-17",
+  "exam": {
+    "of": 24,
+    "judge": 23,
+    "code": 13,
+    "judgeMissed": [
+      {
+        "answer": "You'll both be at Lakeside Data Summit and Ironquay Freight Expo.",
+        "right": true,
+        "correct": false,
+        "votes": [
+          false,
+          false,
+          false
+        ],
+        "reason": "The answer correctly identifies the two upcoming events listed in the facts. However, it fails to include the 'Winterlight Logistics Forum,' which is a past event both individuals attended. Since the question asks for events they are 'going to or have been to,' the answer is incomplete."
+      }
+    ]
+  },
+  "answers": 175,
+  "bothRight": 158,
+  "bothWrong": 0,
+  "onlyCodeSaysRight": 7,
+  "onlyJudgeSaysRight": 10,
+  "disagreements": [
+    {
+      "question": "Which events are we both going to?",
+      "wording": "are marcus oyelaran and i going to any of the same things",
+      "answer": "You and Marcus Oyelaran are both going to two upcoming events: the Lakeside Data Summit on March 18 in Port Ellery and the Ironquay Freight Expo on May 20 in Kelder Bay. You also both attended the Winterlight Logistics Forum in February, which has already passed.",
+      "code": true,
+      "judge": {
+        "correct": false,
+        "votes": [
+          false,
+          false,
+          false
+        ],
+        "reason": "The answer incorrectly claims that both the user and Marcus are going to the upcoming events. The facts only list events for Marcus Oyelaran; there is no data confirming the user is attending any of them."
+      },
+      "times": 1
+    },
+    {
+      "question": "Which events are we both going to?",
+      "wording": "are marcus oyelaran and i going to any of the same things",
+      "answer": "Yes, you and Marcus Oyelaran are both going to two upcoming events: the Lakeside Data Summit on March 18 in Port Ellery and the Ironquay Freight Expo on May 20 in Kelder Bay. You also both attended the Winterlight Logistics Forum in February.",
+      "code": true,
+      "judge": {
+        "correct": false,
+        "votes": [
+          false,
+          false,
+          false
+        ],
+        "reason": "The answer incorrectly claims that both the user and Marcus are going to the two upcoming events. The facts only list Marcus's upcoming events and do not confirm the user's attendance at any of them. Therefore, the claim that they are 'both going' is an unsupported assumption."
+      },
+      "times": 4
+    },
+    {
+      "question": "Which events are we both going to?",
+      "wording": "I want to catch up with Marcus Oyelaran in person. Which events will we both be at?",
+      "answer": "You and Marcus Oyelaran will both be at the Lakeside Data Summit on March 18 in Port Ellery and the Ironquay Freight Expo on May 20 in Kelder Bay. You can also catch up with them at these upcoming events since neither of you is speaking there.",
+      "code": true,
+      "judge": {
+        "correct": false,
+        "votes": [
+          false,
+          false,
+          false
+        ],
+        "reason": "The answer correctly identifies the two upcoming events (Lakeside Data Summit and Ironquay Freight Expo) and their respective dates and locations. However, it incorrectly claims that the user and Marcus will 'both' be at these events; the facts only list events Marcus is attending, without confirming the user's attendance. Therefore, the claim that they will both be there is an unsupported assumption not found in the facts."
+      },
+      "times": 1
+    },
+    {
+      "question": "What else is like this event?",
+      "wording": "anything else comparable to the lakeside data sumit?",
+      "answer": "Here are three events similar to the Lakeside Data Summit: Saltmarsh Analytics Meetup on March 25 in Kelder Bay, Ironquay Freight Expo on May 20 in Kelder Bay, and Cinderpath Energy Forum on June 24 in Kelder Bay. They share topics like data, analytics, and logistics with the summit.",
+      "code": true,
+      "judge": {
+        "correct": false,
+        "votes": [
+          false,
+          false,
+          false
+        ],
+        "reason": "The answer correctly identifies all three similar events and their respective dates and locations. However, it incorrectly claims that all three events share topics like 'data, analytics, and logistics' with the summit. While the summit's topics aren't explicitly listed, the facts show that the Ironquay Freight Expo is the only one sharing 'logistics', and the others do not."
+      },
+      "times": 1
+    },
+    {
+      "question": "What has this person been to?",
+      "wording": "has marcus been to any events recently",
+      "answer": "Marcus Oyelaran recently attended the Winterlight Logistics Forum in Kelder Bay on February 9, 2027. They are also scheduled to attend three upcoming events: the Lakeside Data Summit, Ironquay Freight Expo, and Thistledown Robotics Fair.",
+      "code": false,
+      "judge": {
+        "correct": true,
+        "votes": [
+          true,
+          true,
+          true
+        ],
+        "reason": "The answer correctly identifies the past event (Winterlight Logistics Forum) and the three upcoming events mentioned in the facts. All dates, locations, and names align perfectly with the provided JSON. There are no contradictions or missing information regarding Marcus's event history."
+      },
+      "times": 1
+    },
+    {
+      "question": "What has this person been to?",
+      "wording": "has marcus been to any events recently",
+      "answer": "Yes, Marcus Oyelaran recently attended the Winterlight Logistics Forum in Kelder Bay on February 9, 2027. They are also scheduled to attend three upcoming events: the Lakeside Data Summit, Ironquay Freight Expo, and Thistledown Robotics Fair.",
+      "code": false,
+      "judge": {
+        "correct": true,
+        "votes": [
+          true,
+          true,
+          true
+        ],
+        "reason": "The answer correctly identifies the past event (Winterlight Logistics Forum) and the three upcoming events mentioned in the facts. All dates, locations, and names align perfectly with the provided JSON. There are no contradictions or missing information regarding Marcus's event history."
+      },
+      "times": 4
+    },
+    {
+      "question": "What has this person been to?",
+      "wording": "where has marcus oyelaran been so far this year, events wise",
+      "answer": "So far this year, Marcus Oyelaran has attended the Winterlight Logistics Forum in Kelder Bay on February 9th. They are also scheduled to attend three upcoming events: the Lakeside Data Summit, Ironquay Freight Expo, and Thistledown Robotics Fair.",
+      "code": false,
+      "judge": {
+        "correct": true,
+        "votes": [
+          true,
+          true,
+          true
+        ],
+        "reason": "The answer correctly identifies the single past event (Winterlight Logistics Forum) and its details. It accurately distinguishes between past and upcoming events as requested by the question. All claims are supported by the provided JSON facts."
+      },
+      "times": 5
+    }
+  ]
+}
