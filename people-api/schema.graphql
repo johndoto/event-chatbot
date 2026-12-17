@@ -1,0 +1,51 @@
+"""
+Only people at the same company may read this field when its owner keeps their schedule private.
+Enforced in privacy.ts, so the rule is visible right here, where anyone using the API can read it.
+"""
+directive @private on FIELD_DEFINITION
+
+type Query {
+  "The API's date, YYYY-MM-DD. Fixed, so answers never drift."
+  today: String!
+  "The person the request's token belongs to."
+  me: Person
+  people: [Person!]!
+  person(id: ID!): Person
+  events: [Event!]!
+  event(id: ID!): Event
+}
+
+type Person {
+  id: ID!
+  name: String!
+  title: String!
+  senior: Boolean!
+  company: Company!
+  pastCompanies: [Company!]!
+  skills: [String!]!
+  school: String!
+  "Null, with a PRIVATE error, when you aren't allowed to see it."
+  events: [Event!] @private
+}
+
+type Event {
+  id: ID!
+  name: String!
+  topics: [String!]!
+  city: String!
+  "YYYY-MM-DD"
+  startsOn: String!
+  "Leaves out people whose schedule you aren't allowed to see."
+  attendees: [Attendance!]!
+}
+
+type Attendance {
+  speaking: Boolean!
+  person: Person!
+}
+
+type Company {
+  id: ID!
+  name: String!
+  industry: String!
+}
