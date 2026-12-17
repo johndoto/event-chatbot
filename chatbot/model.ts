@@ -21,3 +21,47 @@ export interface Tool {
 
 /** Sends a conversation to a model and returns its next message. */
 export type AskModel = (messages: Message[], tools: Tool[]) => Promise<Message>;
+
+export const DEFAULT_MODEL = 'qwen3:14b';
+
+/** Ollama or the model isn't there. The message says how to fix it, and the chat page shows it. */
+export class ModelUnavailable extends Error {}
+
+/**
+ * Talks to a model running on this computer through Ollama. Nothing leaves the machine.
+ * To use a hosted model instead, write another function that returns an AskModel.
+ */
+export function createOllama(options: {
+  model: string;
+  /** The same seed and question give the same answer. Leave it out for normal, varied chat. */
+  seed?: number;
+  url?: string;
+  fetch?: typeof fetch;
+}): AskModel {
+  const { model, seed, url = 'http://127.0.0.1:11434', fetch: send = fetch } = options;
+
+  return async (messages, tools) => {
+    const response = await send(`${url}/api/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages,
+        tools,
+        stream: false,
+        think: false,
+        // Low temperature: steady answers matter more here than creative ones.
+        options: { temperature: 0.2, num_ctx: 8192, ...(seed === undefined ? {} : { seed }) },
+      }),
+    }).catch(() => {
+      throw new ModelUnavailable("The local model isn't running. Start the Ollama app, then ask again.");
+    });
+
+    const body = (await response.json()) as { message: Message; error?: string };
+    if (response.status === 404) {
+      throw new ModelUnavailable(`The model isn't downloaded yet. Run: ollama pull ${model}`);
+    }
+    if (!response.ok) throw new Error(`Ollama: ${body.error}`);
+    return body.message;
+  };
+}
