@@ -2,3 +2,4 @@
 *.png binary
 score/results.json linguist-generated
 *.mp4 binary
+score/judge-results.json linguist-generated

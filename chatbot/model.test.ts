@@ -40,6 +40,13 @@ test('without a seed, answers may vary, so none is sent', async () => {
   assert.ok(!('seed' in ollama.requests[0].body.options));
 });
 
+test('can require replies in a given JSON shape', async () => {
+  const ollama = fakeOllama(200, { message: { role: 'assistant', content: '{}' } });
+  const format = { type: 'object', properties: { correct: { type: 'boolean' } } };
+  await createOllama({ model: 'm', format, fetch: ollama.fetch })(question, tools);
+  assert.deepEqual(ollama.requests[0].body.format, format);
+});
+
 test('says how to start Ollama when nothing is listening', async () => {
   const askModel = createOllama({ model: 'm', url: 'http://127.0.0.1:9' });
   await assert.rejects(askModel(question, tools), (error) => {

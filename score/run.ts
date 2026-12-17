@@ -86,7 +86,7 @@ export async function score(settings: Settings): Promise<Results> {
 }
 
 /** The real people API, called directly, so scoring needs no other program running. */
-function localClient() {
+export function localClient() {
   const api = createPeopleApi({ logging: false });
   return createPeopleClient({ fetch: async (url, init) => api.fetch(new Request(url, init)) });
 }

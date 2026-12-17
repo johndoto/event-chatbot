@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "score": "node score/run.ts",
     "record": "node record/record.ts",
-    "setup:record": "playwright install chromium"
+    "setup:record": "playwright install chromium",
+    "judge": "node score/run-judge.ts"
   },
   "engines": {
     "node": ">=26"

@@ -36,10 +36,12 @@ export function createOllama(options: {
   model: string;
   /** The same seed and question give the same answer. Leave it out for normal, varied chat. */
   seed?: number;
+  /** A JSON Schema the reply must follow. Used by the judge in score/, not by the chat. */
+  format?: object;
   url?: string;
   fetch?: typeof fetch;
 }): AskModel {
-  const { model, seed, url = 'http://127.0.0.1:11434', fetch: send = fetch } = options;
+  const { model, seed, format, url = 'http://127.0.0.1:11434', fetch: send = fetch } = options;
 
   return async (messages, tools) => {
     const response = await send(`${url}/api/chat`, {
@@ -51,6 +53,7 @@ export function createOllama(options: {
         tools,
         stream: false,
         think: false,
+        ...(format ? { format } : {}),
         // Low temperature: steady answers matter more here than creative ones.
         options: { temperature: 0.2, num_ctx: 8192, ...(seed === undefined ? {} : { seed }) },
       }),

@@ -14,6 +14,21 @@ Every person, company and event in it is made up.
 [a private schedule it won't give away](docs/private-schedule.mp4). In the first one every wording gets a
 new chat, so no answer is copied from the one before.
 
+## At a glance
+
+```mermaid
+flowchart LR
+  YOU(["You"]) <--> PAGE["Chat page"]
+  subgraph PC["Everything runs on your computer"]
+    PAGE <--> BOT["<b>Chatbot</b><br/>TypeScript"]
+    BOT <-- "picks a lookup,<br/>then words the answer" --> MODEL["<b>AI model</b><br/>qwen3.5:27b in Ollama"]
+    BOT <-- "gets the facts" --> API["<b>People API</b><br/>GraphQL"]
+    API --- DATA[("Made-up people<br/>and events")]
+  end
+```
+
+The model never touches the data. It asks the chatbot for a lookup, and the chatbot's code does the rest.
+
 ## How reliable is it?
 
 **224 of 235 answers were right (95%).** That's 47 wordings it was never tuned on, 5 times each, with
@@ -49,7 +64,35 @@ and speakers, got confident wrong answers. Those were fixed, both kinds of quest
 was made stricter, and everything was run once more. Every answer is in
 [`score/results.json`](score/results.json), right or wrong.
 
-The model is the one with the best practice score:
+**Is a second AI a better grader?** Plain code looks for names, so it would accept "Priya, Marcus and Ingrid are
+**not** going". So a second model, `gemma4:26b`, also graded the 175 answers to the normal questions. It's
+made by Google and the chatbot's model by Alibaba, so they're less likely to share a blind spot.
+
+```mermaid
+flowchart LR
+  Q["47 wordings,<br/>asked 5 times each"] --> BOT["<b>Chatbot</b><br/>qwen3.5:27b"] --> A[("235 saved<br/>answers")]
+  A --> CODE["<b>Code checker</b><br/>right lookup, right names?"]
+  A -- "175 normal ones" --> JUDGE["<b>AI judge</b><br/>gemma4:26b<br/>is every claim in the facts?"]
+  CODE --> READ["Read every answer<br/>they disagree on"]
+  JUDGE --> READ
+```
+
+| | Code checker | AI judge |
+|---|---|---|
+| Exam: 24 answers marked in advance, mostly with mistakes that code can't see | 13 of 24 | **23 of 24** |
+| Real answers it called right | 165 of 175 | 168 of 175 |
+| Real mistakes it found | 0 | 0 |
+| Right answers it called wrong | 10, for adding true extras nobody asked for | 6, and 1 debatable |
+| Speed | instant | about a second |
+
+The judge did far better in the exam, but not on the real answers. Two of those give a speaker an invented
+talk topic. The judge caught that mistake in the exam, yet missed it both times here, inside longer
+sentences. Only reading the answers found it. So the score above stays with the code checker, which gives the
+same answer the same grade every time, and the judge is a second opinion. The wording of the judge's
+instructions was adjusted twice during the exam. Every disagreement is in
+[`score/judge-results.json`](score/judge-results.json).
+
+The chatbot's model is the one with the best practice score:
 
 | Model | Practice score |
 |---|---|
@@ -59,14 +102,25 @@ The model is the one with the best practice score:
 
 ## How it works
 
+What happens when you ask one question, typo included:
+
 ```mermaid
-flowchart LR
-  PAGE["Chat page"] -- question --> BOT["chatbot.ts<br/>the loop"]
-  BOT -- "question + list of lookups" --> MODEL["Local model<br/>(Ollama)"]
-  MODEL -- "find_colleagues(event)" --> BOT
-  BOT --> LOOKUPS["lookups.ts"]
-  LOOKUPS -- "fixed GraphQL query" --> API["People API<br/>(GraphQL Yoga)"]
-  API --> DATA[("Made-up data")]
+sequenceDiagram
+  actor You
+  participant Bot as Chatbot
+  participant Model as AI model
+  participant API as People API
+  You->>Bot: any coworkers at lakeside data sumit??
+  Bot->>Model: the question + six lookups it can ask for
+  Model-->>Bot: run find_colleagues("lakeside data sumit")
+  Note over Bot: code fixes the typo
+  Bot->>API: GraphQL query for Lakeside Data Summit
+  Note over API: leaves out private schedules
+  API-->>Bot: the event and its guests
+  Note over Bot: code keeps only colleagues
+  Bot->>Model: Priya, Marcus and Ingrid
+  Model-->>Bot: Three of your colleagues are going...
+  Bot-->>You: Three of your colleagues are going...
 ```
 
 1. The question goes to the model with a list of six lookups it can ask for.
@@ -182,6 +236,7 @@ missing, the chat tells you what to do.
 | `npm run typecheck` | Checks the types |
 | `npm run score` | Runs the practice questions. `-- --model <name>` tries another model |
 | `npm run score -- --set held-back` | Runs the held-back questions and replaces the published score |
+| `npm run judge` | Has a second model grade the saved answers. Needs `ollama pull gemma4:26b` (16 GB). Add `-- --exam` for just the exam |
 | `npm run record` | Records the clips. Needs ffmpeg, and `npm run setup:record` once |
 
 ## Read the code in this order
@@ -199,7 +254,7 @@ Each step has something small to change, so you can see what it does. Undo it be
 | 7. [`chatbot/model.ts`](chatbot/model.ts) | The only file that talks to the model | Raise `temperature` to 1.5 and ask the same thing a few times |
 | 8. [`chatbot/chatbot.ts`](chatbot/chatbot.ts) | The loop, and the model's instructions | Set `MAX_ROUNDS` to 1: it looks things up but never gets to answer |
 | 9. [`chatbot/server.ts`](chatbot/server.ts) | The chat page's server | Set `MAX_QUESTION` to 20 and ask something longer |
-| 10. [`score/`](score) | The questions, the checker and the scoring run | Add a practice wording to `questions.ts` and run `npm run score -- --runs 1` |
+| 10. [`score/`](score) | The questions, the checker, the scoring run and the AI judge | Add a practice wording to `questions.ts` and run `npm run score -- --runs 1` |
 
 The design is in [`docs/design.md`](docs/design.md) and the build plan in [`docs/plan.md`](docs/plan.md).
 
